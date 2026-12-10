@@ -31,14 +31,16 @@ The app label is `site`, so `manage.py test site` finds no tests.
 This repo deploys with Render's native Python runtime, not Docker.
 `render.yaml` sets everything up:
 
-- Build: `pip install -r requirements.txt && python manage.py collectstatic --noinput`
-- Start: `python manage.py migrate --noinput && gunicorn config.wsgi:application --bind 0.0.0.0:$PORT`
+- Build: `./build.sh` (installs requirements, collects static files, runs migrations)
+- Start: `gunicorn config.wsgi:application --bind 0.0.0.0:$PORT`
 - Health check: `/api/health/`
 - Python version: `.python-version` (`3.12`)
 
-To deploy by hand: New -> Web Service, Language **Python 3**, build and start
-commands as above. Set the env vars from `.env.example` (`DATABASE_URL` from
-Supabase, the S3 storage values, hosts and origins).
+To deploy by hand: New -> Web Service, Language **Python 3**, build command
+`./build.sh`, start command
+`gunicorn config.wsgi:application --bind 0.0.0.0:$PORT`. Set the env vars from
+`.env.example` (`DATABASE_URL` from Supabase, the S3 storage values, hosts and
+origins). Gunicorn is in `requirements.txt`, so `build.sh` installs it.
 
 ## Main settings
 
