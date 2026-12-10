@@ -26,22 +26,32 @@ On Linux/macOS use `.venv/bin/python`.
 
 The app label is `site`, so `manage.py test site` finds no tests.
 
-## Deploy to Render (Python runtime)
+## Deploy to Render (Python web service)
 
-This repo deploys with Render's native Python runtime, not Docker.
-`render.yaml` sets everything up:
+Deploy this repo as a normal Render **Web Service**. It does not use a
+Blueprint.
 
-- Build: `./build.sh` (installs requirements, collects static files, runs migrations)
-- Start: `gunicorn config.wsgi:application --bind 0.0.0.0:$PORT`
-- Health check: `/api/health/`
-- Python version: `.python-version` (`3.12`)
+1. Render Dashboard -> New -> Web Service. Pick this repo.
+2. Language: **Python 3**. Branch: `main`. Region: Frankfurt.
+3. Build command: `./build.sh`
+4. Start command: `gunicorn config.wsgi:application --bind 0.0.0.0:$PORT`
+5. Health check path: `/api/health/`
+6. Add the env vars from `.env.example`. Required:
+   `DJANGO_SETTINGS_MODULE=config.settings.prod`,
+   `DJANGO_SECRET_KEY` (long random value),
+   `DJANGO_ALLOWED_HOSTS` (the onrender.com host),
+   `DJANGO_CORS_ALLOWED_ORIGINS` and `DJANGO_CSRF_TRUSTED_ORIGINS`
+   (the frontend URL).
+   Optional: `DATABASE_URL` (Supabase Postgres, add `?sslmode=require`) and the
+   five S3 storage values. Without `DATABASE_URL` the app uses sqlite on the
+   container disk.
+7. Click **Create Web Service**.
 
-To deploy by hand: New -> Web Service, Language **Python 3**, build command
-`./build.sh`, start command
-`gunicorn config.wsgi:application --bind 0.0.0.0:$PORT`. Set the env vars from
-`.env.example` (the S3 storage values, hosts and origins). `DATABASE_URL` is
-optional: with Supabase it is used, without it the app uses sqlite on the
-container disk. Gunicorn is in `requirements.txt`, so `build.sh` installs it.
+Python version comes from `.python-version` (`3.12`). Gunicorn comes from
+`requirements.txt`, so `build.sh` installs it.
+
+After the first deploy, open the service Shell and run
+`python manage.py createsuperuser` and `python manage.py seed_catalog`.
 
 ## Main settings
 
