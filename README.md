@@ -26,13 +26,19 @@ On Linux/macOS use `.venv/bin/python`.
 
 The app label is `site`, so `manage.py test site` finds no tests.
 
-## Deploy to Render (Docker)
+## Deploy to Render (Python runtime)
 
-The `Dockerfile` is at the repo root, so in Render choose **Docker**,
-Dockerfile path `Dockerfile`, context `.`, health check `/api/health/`.
-Set `config.settings.prod` and the env vars from `.env.example`
-(`DATABASE_URL` from Supabase, the S3 storage values, hosts and origins).
-The container runs `migrate` and collects static files on start.
+This repo deploys with Render's native Python runtime, not Docker.
+`render.yaml` sets everything up:
+
+- Build: `pip install -r requirements.txt && python manage.py collectstatic --noinput`
+- Start: `python manage.py migrate --noinput && gunicorn config.wsgi:application --bind 0.0.0.0:$PORT`
+- Health check: `/api/health/`
+- Python version: `.python-version` (`3.12`)
+
+To deploy by hand: New -> Web Service, Language **Python 3**, build and start
+commands as above. Set the env vars from `.env.example` (`DATABASE_URL` from
+Supabase, the S3 storage values, hosts and origins).
 
 ## Main settings
 
