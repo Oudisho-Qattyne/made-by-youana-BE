@@ -39,8 +39,9 @@ This repo deploys with Render's native Python runtime, not Docker.
 To deploy by hand: New -> Web Service, Language **Python 3**, build command
 `./build.sh`, start command
 `gunicorn config.wsgi:application --bind 0.0.0.0:$PORT`. Set the env vars from
-`.env.example` (`DATABASE_URL` from Supabase, the S3 storage values, hosts and
-origins). Gunicorn is in `requirements.txt`, so `build.sh` installs it.
+`.env.example` (the S3 storage values, hosts and origins). `DATABASE_URL` is
+optional: with Supabase it is used, without it the app uses sqlite on the
+container disk. Gunicorn is in `requirements.txt`, so `build.sh` installs it.
 
 ## Main settings
 

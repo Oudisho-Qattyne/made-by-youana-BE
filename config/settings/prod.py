@@ -14,15 +14,13 @@ ALLOWED_HOSTS = env_list("DJANGO_ALLOWED_HOSTS")
 if not ALLOWED_HOSTS:
     raise ImproperlyConfigured("DJANGO_ALLOWED_HOSTS must be set in production.")
 
+# DATABASE_URL is optional: base.py uses Supabase Postgres when it is set,
+# and falls back to sqlite when it is empty.
 DATABASE_URL = env("DATABASE_URL")
-if not DATABASE_URL:
-    raise ImproperlyConfigured(
-        "DATABASE_URL is required in production (Supabase Postgres, ?sslmode=require)."
-    )
-
-DATABASES["default"]["CONN_MAX_AGE"] = 600  # noqa: F405
-if env_bool("DB_SSL_REQUIRE", True):
-    DATABASES["default"].setdefault("OPTIONS", {})["sslmode"] = "require"  # noqa: F405
+if DATABASE_URL:
+    DATABASES["default"]["CONN_MAX_AGE"] = 600  # noqa: F405
+    if env_bool("DB_SSL_REQUIRE", True):
+        DATABASES["default"].setdefault("OPTIONS", {})["sslmode"] = "require"  # noqa: F405
 
 # TLS terminates at Render's proxy.
 SECURE_SSL_REDIRECT = env_bool("DJANGO_SECURE_SSL_REDIRECT", True)
