@@ -45,6 +45,10 @@ Blueprint.
    Optional: `DATABASE_URL` (Supabase Postgres, add `?sslmode=require`) and the
    five S3 storage values. Without `DATABASE_URL` the app uses sqlite on the
    container disk.
+
+   With Supabase Storage, make the bucket public. Public file URLs are built
+   from `AWS_S3_ENDPOINT_URL` automatically, so images load without a
+   signature.
 7. Click **Create Web Service**.
 
 Python version comes from `.python-version` (`3.12`). Gunicorn comes from

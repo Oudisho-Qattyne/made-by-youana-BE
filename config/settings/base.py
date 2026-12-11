@@ -220,6 +220,18 @@ AWS_S3_ENDPOINT_URL = env("AWS_S3_ENDPOINT_URL")
 AWS_S3_REGION_NAME = env("AWS_S3_REGION_NAME", "us-east-1")
 AWS_S3_CUSTOM_DOMAIN = env("AWS_S3_CUSTOM_DOMAIN")
 AWS_QUERYSTRING_AUTH = env_bool("AWS_QUERYSTRING_AUTH", False)
+
+# Supabase's S3 endpoint always demands a signed request. Public files are
+# served from a different path, so build that URL automatically unless the
+# operator set AWS_S3_CUSTOM_DOMAIN themselves. The storage backend adds
+# "https://" itself, so this value is a host plus path, with no scheme.
+if not AWS_S3_CUSTOM_DOMAIN and AWS_S3_ENDPOINT_URL and AWS_STORAGE_BUCKET_NAME:
+    if ".supabase.co/storage/v1/s3" in AWS_S3_ENDPOINT_URL:
+        _supabase_host = AWS_S3_ENDPOINT_URL.split("//", 1)[-1].split("/", 1)[0]
+        AWS_S3_CUSTOM_DOMAIN = (
+            f"{_supabase_host}/storage/v1/object/public/"
+            f"{AWS_STORAGE_BUCKET_NAME}"
+        )
 AWS_S3_FILE_OVERWRITE = False
 AWS_DEFAULT_ACL = None
 
