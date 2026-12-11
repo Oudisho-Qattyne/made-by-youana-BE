@@ -51,7 +51,13 @@ Python version comes from `.python-version` (`3.12`). Gunicorn comes from
 `requirements.txt`, so `build.sh` installs it.
 
 After the first deploy, open the service Shell and run
-`python manage.py createsuperuser` and `python manage.py seed_catalog`.
+`python manage.py seed_catalog`.
+
+The first deploy creates the owner login with `ensure_owner`:
+`owner@madebyyouana.com` / `Youana-Owner-2026!`. Change it on the live shop.
+Override the defaults with `DJANGO_SUPERUSER_EMAIL`, `DJANGO_SUPERUSER_PASSWORD`
+and `DJANGO_SUPERUSER_NAME`, or run
+`python manage.py ensure_owner --password 'new-pass' --reset-password`.
 
 ## Main settings
 

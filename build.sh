@@ -15,3 +15,6 @@ python manage.py collectstatic --noinput
 
 # The database is Supabase Postgres; DATABASE_URL must be set.
 python manage.py migrate --noinput
+
+# First deploy: create the owner login. Does nothing if it already exists.
+python manage.py ensure_owner
